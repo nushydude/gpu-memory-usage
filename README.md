@@ -1,18 +1,67 @@
-# GPU Memory Monitor
+﻿<div align="center">
 
-Lightweight, zero-dependency Windows system tray app written in native Rust (`edition = "2024"`) for monitoring dedicated GPU memory, utilization, temperature, power draw, and per-process VRAM usage—with verified process and process-tree termination.
+# 🎮 GPU Memory Monitor
 
-## Screenshots
+### See exactly what's eating your VRAM — right from your Windows tray.
 
-### Flyout
+**~250 KB · zero dependencies · native Rust · one click to free your GPU**
 
-![GPU Memory Monitor Flyout](docs/screenshots/flyout.png)
+[![Release](https://img.shields.io/github/v/release/nushydude/gpu-memory-usage?color=2ea44f&label=release)](https://github.com/nushydude/gpu-memory-usage/releases)
+![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6?logo=windows&logoColor=white)
+![Rust](https://img.shields.io/badge/built%20with-Rust%202024-DEA584?logo=rust&logoColor=white)
+![Dependencies](https://img.shields.io/badge/crates-0-brightgreen)
+[![License](https://img.shields.io/github/license/nushydude/gpu-memory-usage)](LICENSE)
 
-### Settings
+[**⬇️ Download**](https://github.com/nushydude/gpu-memory-usage/releases) · [**✨ Features**](#-why-youll-love-it) · [**🛠 Install**](#download--install) · [**📚 Docs**](#documentation)
 
-![GPU Memory Monitor Settings](docs/screenshots/settings.png)
+<img src="docs/screenshots/flyout.png" alt="GPU Memory Monitor flyout showing per-process VRAM usage, temperature and power" width="380">
 
-## Features
+</div>
+
+---
+
+## 😤 The problem
+
+Your game stutters. Your AI model runs out of memory. Your render crashes. **Something is hogging your VRAM — but Task Manager makes you dig to find out what.**
+
+## 💡 The fix
+
+GPU Memory Monitor lives in your system tray and shows live VRAM, GPU load, temperature and power draw. Click it to see **which process is using how much memory**, then end it in two clicks. No installer bloat, no background services, no telemetry.
+
+## ✨ Why you'll love it
+
+| | |
+| --- | --- |
+| 🧠 **Per-process VRAM** | Every app's dedicated GPU memory, sorted biggest first. Optionally group by process name. |
+| 🌡️ **Full GPU vitals** | Utilization, temperature, instant board power and a 30-second average power (NVIDIA). |
+| 🚦 **Live tray icon** | A chip icon that fills with your VRAM and turns green → amber → red as pressure grows. |
+| 🔔 **High-VRAM alert** | Optional warning when memory hits 90%. |
+| 🛑 **Safe process killing** | End a process or whole process tree, with a confirmation card verifying PID, name and start time. |
+| 🪶 **Featherweight** | ~250 KB single `.exe`. Zero crates. Polls only while the flyout is open. |
+| 🔒 **Private & local** | No network calls, no accounts. Settings and logs stay on your machine. |
+
+## 📸 See it in action
+
+<table>
+  <tr>
+    <td align="center"><b>Flyout</b><br>Live VRAM, vitals &amp; top processes</td>
+    <td align="center"><b>Settings</b><br>Dark, clean, minimal</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/flyout.png" alt="Flyout" width="330"></td>
+    <td><img src="docs/screenshots/settings.png" alt="Settings" width="440"></td>
+  </tr>
+</table>
+
+> Screenshots use deterministic demo data (`--demo-shot`), so they're safe to regenerate with `python scripts/capture-screenshots.py`.
+
+## ⚡ Quick start
+
+1. Grab `gpu-memory-monitor-windows-x64.exe` from the [Releases page](https://github.com/nushydude/gpu-memory-usage/releases).
+2. Run it. A chip icon appears in your tray.
+3. Click it to see what's using your VRAM.
+
+## 🔍 Feature details
 
 - **Tiny single-file native binary**: Zero external Rust crates; builds directly against Win32, GDI, PDH, and DWM APIs into a ~250 KB `GpuMemoryMonitor.exe`.
 - **Live tray icon & tooltip**: Dynamic 32×32 chip icon showing live VRAM fill level and threshold colors (green `< 75%`, amber `75–89%`, red `≥ 90%`), plus hover tooltip with total/used VRAM, temperature, instant power, and top GPU process. Automatically recovers on Explorer restart (`TaskbarCreated`).
@@ -25,7 +74,6 @@ Lightweight, zero-dependency Windows system tray app written in native Rust (`ed
 - **Tray menu actions**: **Open GPU Memory**, **Refresh Now**, **Pause / Resume Monitoring**, **Copy GPU Summary** (clipboard), **Open Logs Folder**, **Settings**, and **Exit**.
 - **High-VRAM tray alert**: Optional balloon warning when dedicated VRAM reaches `90%` (with a 5-minute cooldown).
 - **Managed deployment**: Transactional install, verified startup readiness handshake (`--ready-event`), single retained rollback, and clean uninstall via PowerShell scripts.
-
 ## Download & Install
 
 ### Option 1: Portable Release Binary

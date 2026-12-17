@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: ['main', 'hotfix/**', 'release/**']
+  pull_request:
+    branches: ['main']
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  rust-advisory:
+    name: Rust Dependency Advisory Gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Audit Cargo.lock against RustSec
+        uses: rustsec/audit-check@v2.0.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          working-directory: rust
+
+  windows-quality:
+    name: Windows Quality & Build Gate
+    runs-on: windows-2025
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Verify version sync
+        run: node scripts/bump-version.mjs --check
+
+      - name: Verify backlog, agent context, and release scripts
+        run: |
+          node scripts/backlog.js check
+          node --test tests/backlog.test.js tests/agent-context.test.js tests/release-scripts.test.js
+
+      - name: Run deployment smoke suite
+        shell: pwsh
+        run: pwsh -File tests/DeploymentSmoke.ps1
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path rust/Cargo.toml --all -- --check
+
+      - name: Lint Rust with Clippy
+        run: cargo clippy --manifest-path rust/Cargo.toml --locked --all-targets -- -D warnings
+
+      - name: Run Rust tests
+        run: cargo test --manifest-path rust/Cargo.toml --locked -- --test-threads=1
+
+      - name: Build release executable
+        run: cargo build --manifest-path rust/Cargo.toml --release --locked

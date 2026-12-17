@@ -1,0 +1,10 @@
+.tools/
+artifacts/
+dist/
+target/
+rust/target/
+**/bin/
+**/obj/
+.vs/
+*.user
+*.tmp

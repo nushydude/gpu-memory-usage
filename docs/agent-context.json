@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "areas": {
+    "deploy": {
+      "entryPoints": [
+        "scripts/install.ps1",
+        "scripts/deployment.ps1",
+        "scripts/common.ps1",
+        "scripts/clean.ps1",
+        "scripts/dev.ps1"
+      ],
+      "canonicalDocs": [
+        "README.md",
+        "docs/architecture.md",
+        "docs/development.md",
+        "docs/adr/0003-manage-installs-with-verified-replacement.md"
+      ],
+      "tests": [
+        "tests/DeploymentSmoke.ps1"
+      ],
+      "generated": [
+        "artifacts/"
+      ],
+      "verify": [
+        "pwsh -File tests/DeploymentSmoke.ps1"
+      ]
+    },
+    "docs": {
+      "entryPoints": [
+        "README.md",
+        "AGENTS.md",
+        "BACKLOG.md",
+        "CHANGELOG.md",
+        "docs/architecture.md",
+        "docs/development.md",
+        "docs/release.md",
+        "docs/adr/README.md",
+        "docs/agent-context.json"
+      ],
+      "canonicalDocs": [
+        "AGENTS.md",
+        "BACKLOG.md",
+        "docs/architecture.md",
+        "docs/development.md",
+        "docs/release.md",
+        "docs/agent-context.json"
+      ],
+      "tests": [
+        "tests/backlog.test.js",
+        "tests/agent-context.test.js"
+      ],
+      "generated": [],
+      "verify": [
+        "node scripts/backlog.js check",
+        "node --test tests/backlog.test.js"
+      ]
+    },
+    "dotnet-legacy": {
+      "entryPoints": [
+        "GpuMemoryMonitor.slnx",
+        "src/GpuMemoryMonitor/GpuMemoryMonitor.csproj",
+        "src/GpuMemoryMonitor/Program.cs",
+        "tests/RenderingSmoke/Program.cs"
+      ],
+      "canonicalDocs": [
+        "docs/development.md",
+        "docs/adr/0001-use-a-native-winforms-tray-app.md",
+        "docs/adr/0004-rewrite-tray-app-in-zero-dependency-rust-win32.md"
+      ],
+      "tests": [
+        "tests/RenderingSmoke/RenderingSmoke.csproj"
+      ],
+      "generated": [
+        "src/GpuMemoryMonitor/bin/",
+        "src/GpuMemoryMonitor/obj/",
+        "tests/RenderingSmoke/bin/",
+        "tests/RenderingSmoke/obj/"
+      ],
+      "verify": [
+        "pwsh -File scripts/dev.ps1 -Action Build"
+      ]
+    },
+    "release": {
+      "entryPoints": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml",
+        "scripts/bump-version.mjs",
+        "scripts/generate-release-notes.mjs",
+        "rust/Cargo.toml",
+        "rust/Cargo.lock"
+      ],
+      "canonicalDocs": [
+        "docs/release.md",
+        "CHANGELOG.md",
+        "docs/adr/0006-automated-semver-releases-and-branch-governance.md"
+      ],
+      "tests": [
+        "tests/release-scripts.test.js"
+      ],
+      "generated": [
+        "dist/",
+        "rust/target/release/"
+      ],
+      "verify": [
+        "node scripts/bump-version.mjs --check",
+        "node --test tests/release-scripts.test.js"
+      ]
+    },
+    "rust-app": {
+      "entryPoints": [
+        "rust/Cargo.toml",
+        "rust/Cargo.lock",
+        "rust/src/main.rs",
+        "rust/src/settings.rs",
+        "rust/src/tray_icon.rs",
+        "rust/src/win32.rs"
+      ],
+      "canonicalDocs": [
+        "README.md",
+        "docs/architecture.md",
+        "docs/adr/0004-rewrite-tray-app-in-zero-dependency-rust-win32.md"
+      ],
+      "tests": [
+        "rust/src/settings.rs"
+      ],
+      "generated": [
+        "rust/target/"
+      ],
+      "verify": [
+        "cargo fmt --manifest-path rust/Cargo.toml --all -- --check",
+        "cargo clippy --manifest-path rust/Cargo.toml --locked --all-targets -- -D warnings",
+        "cargo test --manifest-path rust/Cargo.toml --locked -- --test-threads=1"
+      ]
+    },
+    "rust-monitor": {
+      "entryPoints": [
+        "rust/src/monitor.rs",
+        "rust/src/nvml.rs",
+        "rust/src/pdh.rs",
+        "rust/src/process_info.rs"
+      ],
+      "canonicalDocs": [
+        "docs/architecture.md",
+        "docs/adr/0002-use-windows-counters-and-optional-nvml.md",
+        "docs/adr/0005-flyout-gated-pdh-polling-and-nvml-v2-telemetry.md"
+      ],
+      "tests": [
+        "rust/src/monitor.rs"
+      ],
+      "generated": [
+        "rust/target/"
+      ],
+      "verify": [
+        "cargo test --manifest-path rust/Cargo.toml --locked monitor:: -- --test-threads=1"
+      ]
+    },
+    "rust-ui": {
+      "entryPoints": [
+        "rust/src/flyout.rs",
+        "rust/src/settings_ui.rs"
+      ],
+      "canonicalDocs": [
+        "README.md",
+        "docs/architecture.md",
+        "docs/development.md"
+      ],
+      "tests": [],
+      "generated": [
+        "rust/target/",
+        "docs/screenshots/"
+      ],
+      "verify": [
+        "cargo clippy --manifest-path rust/Cargo.toml --locked --all-targets -- -D warnings",
+        "cargo build --manifest-path rust/Cargo.toml --release --locked"
+      ]
+    },
+    "scripts": {
+      "entryPoints": [
+        "scripts/backlog.js",
+        "scripts/agent-context.ps1",
+        "scripts/bump-version.mjs",
+        "scripts/generate-release-notes.mjs",
+        "scripts/capture-screenshots.py"
+      ],
+      "canonicalDocs": [
+        "AGENTS.md",
+        "BACKLOG.md",
+        "docs/development.md"
+      ],
+      "tests": [
+        "tests/backlog.test.js",
+        "tests/agent-context.test.js",
+        "tests/release-scripts.test.js"
+      ],
+      "generated": [],
+      "verify": [
+        "node --test tests/backlog.test.js tests/agent-context.test.js tests/release-scripts.test.js",
+        "node scripts/bump-version.mjs --check"
+      ]
+    }
+  }
+}

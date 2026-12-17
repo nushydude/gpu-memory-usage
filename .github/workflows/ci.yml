@@ -14,8 +14,48 @@ permissions:
   contents: read
 
 jobs:
+  # Required checks must always report a status, so we gate at job level
+  # (skipped jobs satisfy required checks) rather than using workflow `paths-ignore`.
+  changes:
+    name: Detect code changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Classify changed files
+        id: filter
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            head="${{ github.event.pull_request.head.sha }}"
+          else
+            base="${{ github.event.before }}"
+            head="${{ github.sha }}"
+          fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "No usable base commit; running full CI."
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Docs-only: README, CHANGELOG, LICENSE, and docs/screenshots/**.
+          # Anything else (other docs, BACKLOG.md, scripts, tests, workflows) runs full CI.
+          other=$(git diff --name-only "$base" "$head" | grep -Ev '^(README\.md|CHANGELOG\.md|LICENSE|docs/screenshots/.+)$' || true)
+          if [ -n "$other" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Docs-only change; skipping build jobs."
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   rust-advisory:
     name: Rust Dependency Advisory Gate
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -32,6 +72,8 @@ jobs:
 
   windows-quality:
     name: Windows Quality & Build Gate
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: windows-2025
 
     steps:
